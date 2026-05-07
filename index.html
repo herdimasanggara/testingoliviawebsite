@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Olivia Condit</title>
+
+    <!-- Font: Nunito (free Google Fonts alternative to SK Reykjavik Rounded Bold).
+       To swap fonts later, change the <link> below and the --font-family variable. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* =========================================================
+       EDIT HERE: colors, font, spacing
+       ========================================================= */
+      :root {
+        --font-family: "Nunito", system-ui, sans-serif;
+        --bg: #fafaf7; /* off-white background */
+        --text: #111111; /* near-black text */
+        --muted: #666666; /* secondary text */
+        --border: #e5e5e0; /* subtle lines */
+        --overlay: rgba(0, 0, 0, 0.72); /* hover overlay color */
+        --max-width: 1200px;
+        --gap: 24px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-family);
+        font-weight: 400;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button {
+        font-family: inherit;
+        cursor: pointer;
+        border: none;
+        background: none;
+        color: inherit;
+      }
+
+      /* ---------- Layout ---------- */
+      .container {
+        max-width: var(--max-width);
+        margin: 0 auto;
+        padding: 32px 40px 64px;
+      }
+
+      /* ---------- Nav ---------- */
+      nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 64px;
+      }
+
+      .logo {
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.01em;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 32px;
+      }
+
+      .nav-links button {
+        font-size: 16px;
+        font-weight: 600;
+        padding: 4px 0;
+        position: relative;
+        color: var(--muted);
+        transition: color 0.2s ease;
+      }
+
+      .nav-links button:hover,
+      .nav-links button.active {
+        color: var(--text);
+      }
+
+      .nav-links button.active::after {
+        content: "";
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--text);
+      }
+
+      /* ---------- Sections (shown/hidden by JS) ---------- */
+      .section {
+        display: none;
+      }
+      .section.active {
+        display: block;
+      }
+
+      /* ---------- Work grid ---------- */
+      .work-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--gap);
+      }
+
+      @media (max-width: 900px) {
+        .work-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 600px) {
+        .work-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .project-tile {
+        position: relative;
+        aspect-ratio: 1 / 1;
+        overflow: hidden;
+        background: #eee;
+        cursor: pointer;
+      }
+
+      .project-tile img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s ease;
+      }
+
+      .project-tile:hover img {
+        transform: scale(1.03);
+      }
+
+      .project-tile .overlay {
+        position: absolute;
+        inset: 0;
+        background: var(--overlay);
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 24px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+      }
+
+      .project-tile:hover .overlay {
+        opacity: 1;
+      }
+
+      .project-tile .overlay h3 {
+        font-size: 22px;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+
+      .project-tile .overlay .year {
+        font-size: 14px;
+        font-weight: 600;
+        opacity: 0.8;
+      }
+
+      /* ---------- Project detail view ---------- */
+      #project-detail .back {
+        display: inline-block;
+        margin-bottom: 32px;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      #project-detail .back:hover {
+        color: var(--text);
+      }
+
+      .project-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 64px;
+        align-items: start;
+      }
+
+      @media (max-width: 800px) {
+        .project-layout {
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+      }
+
+      .project-text h2 {
+        font-size: 40px;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 8px;
+      }
+      .project-text .year {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-bottom: 24px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .project-text p {
+        font-size: 16px;
+        line-height: 1.7;
+        color: #333;
+        margin-bottom: 16px;
+      }
+
+      /* ---------- Carousel ---------- */
+      .carousel {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        background: #eee;
+        overflow: hidden;
+      }
+
+      .carousel-track {
+        display: flex;
+        height: 100%;
+        transition: transform 0.4s ease;
+      }
+
+      .carousel-track img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      /* Carousel controls (arrows + dots) sit BELOW the image in a subtle row */
+      .carousel-controls {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 20px;
+      }
+
+      .carousel-btn {
+        font-size: 18px;
+        font-weight: 400;
+        color: var(--muted);
+        padding: 4px 6px;
+        line-height: 1;
+        transition: color 0.2s ease, transform 0.2s ease;
+      }
+      .carousel-btn:hover {
+        color: var(--text);
+      }
+      .carousel-btn.prev:hover {
+        transform: translateX(-2px);
+      }
+      .carousel-btn.next:hover {
+        transform: translateX(2px);
+      }
+
+      .carousel-dots {
+        display: flex;
+        gap: 6px;
+      }
+      .carousel-dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--border);
+        transition: background 0.2s ease;
+      }
+      .carousel-dots span.active {
+        background: var(--text);
+      }
+
+      /* ---------- Resume ---------- */
+      .section-title {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 32px;
+        color: var(--muted);
+      }
+
+      #resume .resume-block {
+        margin-bottom: 48px;
+      }
+      #resume h2 {
+        font-size: 14px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--muted);
+        margin-bottom: 16px;
+      }
+      #resume .entry {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 24px;
+        padding: 16px 0;
+        border-top: 1px solid var(--border);
+      }
+      #resume .entry:last-child {
+        border-bottom: 1px solid var(--border);
+      }
+      #resume .entry .date {
+        font-weight: 600;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      #resume .entry .role {
+        font-weight: 700;
+        margin-bottom: 4px;
+      }
+      #resume .entry .detail {
+        color: var(--muted);
+        font-size: 15px;
+      }
+
+      /* ---------- Contact ---------- */
+      #contact h2 {
+        font-size: clamp(40px, 6vw, 72px);
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 32px;
+        letter-spacing: -0.02em;
+      }
+      #contact .contact-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        font-size: 20px;
+      }
+      #contact .contact-list a {
+        display: inline-block;
+        border-bottom: 1px solid var(--text);
+        padding-bottom: 2px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- ============ NAV ============ -->
+      <nav>
+        <button class="logo" onclick="showSection('work')">
+          Olivia Condit
+        </button>
+        <div class="nav-links">
+          <button
+            data-section="work"
+            class="active"
+            onclick="showSection('work')"
+          >
+            Work
+          </button>
+          <button data-section="resume" onclick="showSection('resume')">
+            Resume
+          </button>
+          <button data-section="contact" onclick="showSection('contact')">
+            Contact
+          </button>
+        </div>
+      </nav>
+
+      <!-- ============ WORK GRID (landing page) ============ -->
+      <section id="work" class="section active">
+        <div class="work-grid" id="work-grid">
+          <!-- Project tiles are generated from the PROJECTS array in the JS below -->
+        </div>
+      </section>
+
+      <!-- ============ PROJECT DETAIL ============ -->
+      <section id="project-detail" class="section">
+        <a
+          class="back"
+          href="#"
+          onclick="event.preventDefault(); showSection('work')"
+          >← Back to Work</a
+        >
+        <div class="project-layout">
+          <div class="project-text">
+            <h2 id="pd-title">Project Title</h2>
+            <div class="year" id="pd-year">Year</div>
+            <div id="pd-body">
+              <!-- Body paragraphs injected here -->
+            </div>
+          </div>
+          <div>
+            <div class="carousel">
+              <div class="carousel-track" id="pd-track">
+                <!-- Images injected here -->
+              </div>
+            </div>
+            <div class="carousel-controls">
+              <button
+                class="carousel-btn prev"
+                onclick="slide(-1)"
+                aria-label="Previous image"
+              >
+                ←
+              </button>
+              <div class="carousel-dots" id="pd-dots"></div>
+              <button
+                class="carousel-btn next"
+                onclick="slide(1)"
+                aria-label="Next image"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RESUME ============ -->
+      <section id="resume" class="section">
+        <div class="section-title">Resume</div>
+
+        <div class="resume-block">
+          <h2>Experience</h2>
+          <div class="entry">
+            <div class="date">[Dates]</div>
+            <div>
+              <div class="role">[Role] · [Company]</div>
+              <div class="detail">[One-line description of what you did.]</div>
+            </div>
+          </div>
+          <div class="entry">
+            <div class="date">[Dates]</div>
+            <div>
+              <div class="role">[Role] · [Company]</div>
+              <div class="detail">[One-line description of what you did.]</div>
+            </div>
+          </div>
+          <div class="entry">
+            <div class="date">[Dates]</div>
+            <div>
+              <div class="role">[Role] · [Company]</div>
+              <div class="detail">[One-line description of what you did.]</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="resume-block">
+          <h2>Education</h2>
+          <div class="entry">
+            <div class="date">[Dates]</div>
+            <div>
+              <div class="role">[Degree] · [School]</div>
+              <div class="detail">[Honors, focus area, or relevant note.]</div>
+            </div>
+          </div>
+          <div class="entry">
+            <div class="date">[Dates]</div>
+            <div>
+              <div class="role">[Degree] · [School]</div>
+              <div class="detail">[Honors, focus area, or relevant note.]</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="resume-block">
+          <h2>Skills</h2>
+          <div class="entry">
+            <div class="date">Design</div>
+            <div class="detail">
+              [List your design tools, e.g. Illustrator, Photoshop, InDesign,
+              Figma…]
+            </div>
+          </div>
+          <div class="entry">
+            <div class="date">Other</div>
+            <div class="detail">
+              [Other relevant skills, e.g. typography, brand identity, print
+              production…]
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ CONTACT ============ -->
+      <section id="contact" class="section">
+        <h2>Let's talk.</h2>
+        <div class="contact-list">
+          <div><a href="mailto:your@email.com">[your@email.com]</a></div>
+          <div><a href="#">[Instagram handle]</a></div>
+          <div><a href="#">[LinkedIn]</a></div>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      function placeholder(label, ratio) {
+        const [w, h] = ratio === "wide" ? [900, 675] : [600, 600];
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">
+      <rect width="${w}" height="${h}" fill="#e8e8e3"/>
+      <rect x="16" y="16" width="${w - 32}" height="${
+          h - 32
+        }" fill="none" stroke="#c5c5bf" stroke-width="2" stroke-dasharray="10,8"/>
+      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle"
+        font-family="Nunito, sans-serif" font-size="${Math.round(
+          w / 22
+        )}" font-weight="700" fill="#9a9a95">${label}</text>
+    </svg>`;
+        return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+      }
+    </script>
+    <script src="portfolio.js"></script>
+
+    <script>
+      /* ---------- Navigation between sections ---------- */
+      function showSection(id) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+
+        document
+          .querySelectorAll(".nav-links button")
+          .forEach((b) => b.classList.remove("active"));
+        // Highlight the Work tab when either the grid OR a project detail is visible
+        const navId = id === "project-detail" ? "work" : id;
+        const activeBtn = document.querySelector(
+          `.nav-links button[data-section="${navId}"]`
+        );
+        if (activeBtn) activeBtn.classList.add("active");
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ---------- Build the work grid from the PROJECTS array ---------- */
+      function buildGrid() {
+        const grid = document.getElementById("work-grid");
+        grid.innerHTML = PROJECTS.map(
+          (p, i) => `
+      <div class="project-tile" onclick="openProject(${i})">
+        <img src="${p.thumb}" alt="${p.title}" />
+        <div class="overlay">
+          <h3>${p.title}</h3>
+          <div class="year">${p.year}</div>
+        </div>
+      </div>
+    `
+        ).join("");
+      }
+
+      /* ---------- Open a project detail view ---------- */
+      let currentProject = 0;
+      let currentSlide = 0;
+
+      function openProject(i) {
+        currentProject = i;
+        currentSlide = 0;
+        const p = PROJECTS[i];
+
+        document.getElementById("pd-title").textContent = p.title;
+        document.getElementById("pd-year").textContent = p.year;
+        document.getElementById("pd-body").innerHTML = p.blurb
+          .map((para) => `<p>${para}</p>`)
+          .join("");
+
+        const track = document.getElementById("pd-track");
+        track.innerHTML = p.images
+          .map((src) => `<img src="${src}" alt="${p.title}" />`)
+          .join("");
+        track.style.transform = "translateX(0)";
+
+        const dots = document.getElementById("pd-dots");
+        dots.innerHTML = p.images
+          .map((_, idx) => `<span class="${idx === 0 ? "active" : ""}"></span>`)
+          .join("");
+
+        showSection("project-detail");
+      }
+
+      /* ---------- Carousel arrow navigation ---------- */
+      function slide(direction) {
+        const p = PROJECTS[currentProject];
+        const count = p.images.length;
+        currentSlide = (currentSlide + direction + count) % count;
+
+        const track = document.getElementById("pd-track");
+        track.style.transform = `translateX(-${currentSlide * 100}%)`;
+
+        document.querySelectorAll("#pd-dots span").forEach((d, idx) => {
+          d.classList.toggle("active", idx === currentSlide);
+        });
+      }
+
+      /* ---------- Keyboard support: left/right arrows navigate the carousel ---------- */
+      document.addEventListener("keydown", (e) => {
+        const onDetail = document
+          .getElementById("project-detail")
+          .classList.contains("active");
+        if (!onDetail) return;
+        if (e.key === "ArrowLeft") slide(-1);
+        if (e.key === "ArrowRight") slide(1);
+      });
+
+      /* ---------- Init ---------- */
+      buildGrid();
+    </script>
+  </body>
+</html>
